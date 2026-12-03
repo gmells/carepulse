@@ -1,12 +1,15 @@
 /* eslint-disable no-unused-vars */
 
 declare type SearchParamProps = {
-  params: { [key: string]: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+  params: Promise<{ [key: string]: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 declare type Gender = "Male" | "Female" | "Other";
 declare type Status = "pending" | "scheduled" | "cancelled";
+
+// Server actions return either their data or a message safe to show the user.
+declare type ActionResult<T> = T | { error: string };
 
 declare interface CreateUserParams {
   name: string;
@@ -28,13 +31,15 @@ declare interface RegisterUserParams extends CreateUserParams {
   primaryPhysician: string;
   insuranceProvider: string;
   insurancePolicyNumber: string;
-  allergies: string | undefined;
-  currentMedication: string | undefined;
-  familyMedicalHistory: string | undefined;
-  pastMedicalHistory: string | undefined;
-  identificationType: string | undefined;
-  identificationNumber: string | undefined;
+  allergies?: string;
+  currentMedication?: string;
+  familyMedicalHistory?: string;
+  pastMedicalHistory?: string;
+  identificationType?: string;
+  identificationNumber?: string;
   identificationDocument: FormData | undefined;
+  treatmentConsent: boolean;
+  disclosureConsent: boolean;
   privacyConsent: boolean;
 }
 
@@ -45,12 +50,18 @@ declare type CreateAppointmentParams = {
   reason: string;
   schedule: Date;
   status: Status;
-  note: string | undefined;
+  note?: string;
 };
 
 declare type UpdateAppointmentParams = {
   appointmentId: string;
   userId: string;
-  appointment: Appointment;
+  timeZone: string;
+  appointment: {
+    primaryPhysician?: string;
+    schedule?: Date;
+    status: Status;
+    cancellationReason?: string;
+  };
   type: string;
 };
